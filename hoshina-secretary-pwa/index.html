@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="秘書">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>秘書 — 保科</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0a;
+  --surface: #141414;
+  --surface2: #1e1e1e;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.15);
+  --text: #f0f0f0;
+  --text2: #888;
+  --text3: #555;
+  --accent: #e8d5a3;
+  --accent2: #c4a96a;
+  --danger: #e05555;
+  --success: #4caf7d;
+  --warn: #e0a030;
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'Noto Sans JP', sans-serif; overflow: hidden; }
+
+/* Layout */
+.app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+.status-bar { height: env(safe-area-inset-top, 0px); background: var(--bg); }
+.header { padding: 16px 20px 12px; flex-shrink: 0; }
+.header-top { display: flex; align-items: flex-end; justify-content: space-between; }
+.app-title { font-family: 'Bebas Neue', sans-serif; font-size: 38px; letter-spacing: 3px; color: var(--accent); line-height: 1; }
+.date-display { font-size: 11px; color: var(--text2); letter-spacing: 0.5px; text-align: right; line-height: 1.6; }
+.summary-bar { display: flex; gap: 8px; padding: 0 20px 14px; flex-shrink: 0; }
+.summary-pill { flex: 1; background: var(--surface); border: 0.5px solid var(--border); border-radius: 50px; padding: 8px 12px; text-align: center; }
+.summary-pill .val { font-size: 20px; font-weight: 700; color: var(--accent); line-height: 1; }
+.summary-pill .lbl { font-size: 10px; color: var(--text2); margin-top: 2px; letter-spacing: 0.3px; }
+.summary-pill.danger .val { color: var(--danger); }
+
+/* Tabs */
+.tabs { display: flex; gap: 0; padding: 0 20px; border-bottom: 0.5px solid var(--border); flex-shrink: 0; }
+.tab-btn { flex: 1; padding: 10px 0; font-size: 13px; font-family: 'Noto Sans JP', sans-serif; font-weight: 400; color: var(--text3); background: none; border: none; cursor: pointer; letter-spacing: 0.5px; position: relative; transition: color 0.2s; }
+.tab-btn.active { color: var(--accent); font-weight: 500; }
+.tab-btn.active::after { content: ''; position: absolute; bottom: -0.5px; left: 20%; right: 20%; height: 1.5px; background: var(--accent); }
+
+/* Content */
+.content { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px 20px; }
+.section { display: none; }
+.section.active { display: block; }
+
+/* Add form */
+.add-form { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 16px; }
+.form-row { display: flex; gap: 8px; margin-bottom: 10px; }
+.form-row:last-child { margin-bottom: 0; }
+input[type=text], input[type=date], input[type=time], select {
+  background: var(--surface2); border: 0.5px solid var(--border2); border-radius: var(--radius-sm);
+  color: var(--text); font-family: 'Noto Sans JP', sans-serif; font-size: 14px;
+  padding: 10px 12px; outline: none; transition: border-color 0.2s; width: 100%;
+}
+input[type=text]:focus, input[type=date]:focus, input[type=time]:focus, select:focus { border-color: var(--accent2); }
+input[type=date], input[type=time] { color-scheme: dark; }
+select { appearance: none; }
+.add-btn { background: var(--accent); color: #0a0a0a; border: none; border-radius: var(--radius-sm); padding: 10px 18px; font-family: 'Noto Sans JP', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: opacity 0.15s; letter-spacing: 0.5px; }
+.add-btn:active { opacity: 0.7; }
+.select-row { display: flex; gap: 8px; }
+.select-row select { flex: 1; }
+
+/* Cards */
+.item-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; transition: opacity 0.2s, transform 0.2s; }
+.item-card.done { opacity: 0.4; }
+.check-btn { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--border2); background: none; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: background 0.15s, border-color 0.15s; }
+.check-btn.checked { background: var(--success); border-color: var(--success); }
+.check-btn svg { width: 12px; height: 12px; stroke: #fff; stroke-width: 2.5; fill: none; display: none; }
+.check-btn.checked svg { display: block; }
+.item-body { flex: 1; min-width: 0; }
+.item-text { font-size: 14px; color: var(--text); line-height: 1.4; }
+.item-card.done .item-text { text-decoration: line-through; color: var(--text3); }
+.item-meta { display: flex; gap: 6px; margin-top: 5px; flex-wrap: wrap; }
+.badge { font-size: 10px; padding: 2px 8px; border-radius: 50px; font-weight: 500; letter-spacing: 0.3px; }
+.badge.high { background: rgba(224,85,85,0.15); color: #e07070; border: 0.5px solid rgba(224,85,85,0.25); }
+.badge.mid { background: rgba(224,160,48,0.15); color: #e0b060; border: 0.5px solid rgba(224,160,48,0.25); }
+.badge.low { background: rgba(76,175,125,0.15); color: #6ec99a; border: 0.5px solid rgba(76,175,125,0.25); }
+.badge.work { background: rgba(100,160,240,0.12); color: #80b0f0; border: 0.5px solid rgba(100,160,240,0.2); }
+.badge.personal { background: rgba(180,130,240,0.12); color: #c090f0; border: 0.5px solid rgba(180,130,240,0.2); }
+.badge.other { background: rgba(255,255,255,0.06); color: var(--text2); border: 0.5px solid var(--border2); }
+.badge.today { background: rgba(76,175,125,0.15); color: #6ec99a; border: 0.5px solid rgba(76,175,125,0.25); }
+.badge.overdue { background: rgba(224,85,85,0.15); color: #e07070; border: 0.5px solid rgba(224,85,85,0.25); }
+.del-btn { background: none; border: none; cursor: pointer; color: var(--text3); padding: 6px; border-radius: 6px; transition: color 0.15s; flex-shrink: 0; }
+.del-btn:active { color: var(--danger); }
+.del-btn svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 1.5; fill: none; }
+
+/* Schedule card */
+.sched-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; }
+.sched-date-block { flex-shrink: 0; width: 44px; text-align: center; }
+.sched-month { font-size: 10px; color: var(--text2); letter-spacing: 0.5px; }
+.sched-day { font-size: 24px; font-weight: 700; color: var(--accent); font-family: 'Bebas Neue', sans-serif; line-height: 1; }
+.sched-weekday { font-size: 10px; color: var(--text3); }
+.sched-divider { width: 0.5px; height: 40px; background: var(--border); flex-shrink: 0; }
+.sched-body { flex: 1; min-width: 0; }
+.sched-text { font-size: 14px; color: var(--text); }
+.sched-time { font-size: 12px; color: var(--text2); margin-top: 3px; }
+
+/* Empty */
+.empty { text-align: center; padding: 3rem 1rem; color: var(--text3); font-size: 14px; }
+.empty svg { width: 36px; height: 36px; stroke: var(--text3); stroke-width: 1; fill: none; margin: 0 auto 12px; display: block; opacity: 0.5; }
+
+/* Bottom safe area */
+.bottom-safe { height: env(safe-area-inset-bottom, 16px); flex-shrink: 0; }
+
+/* Scrollbar */
+.content::-webkit-scrollbar { width: 3px; }
+.content::-webkit-scrollbar-track { background: transparent; }
+.content::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="status-bar"></div>
+
+  <div class="header">
+    <div class="header-top">
+      <div class="app-title">HOSHINA</div>
+      <div class="date-display" id="date-display"></div>
+    </div>
+  </div>
+
+  <div class="summary-bar">
+    <div class="summary-pill">
+      <div class="val" id="s-todo">0</div>
+      <div class="lbl">残タスク</div>
+    </div>
+    <div class="summary-pill">
+      <div class="val" id="s-today">0</div>
+      <div class="lbl">今日の予定</div>
+    </div>
+    <div class="summary-pill danger">
+      <div class="val" id="s-over">0</div>
+      <div class="lbl">期限切れ</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tasks')">やること</button>
+    <button class="tab-btn" onclick="switchTab('schedule')">日程</button>
+  </div>
+
+  <div class="content">
+    <div id="sec-tasks" class="section active">
+      <div class="add-form">
+        <div class="form-row">
+          <input type="text" id="task-input" placeholder="やることを入力..." />
+        </div>
+        <div class="form-row select-row">
+          <select id="task-priority">
+            <option value="high">優先度：高</option>
+            <option value="mid" selected>優先度：中</option>
+            <option value="low">優先度：低</option>
+          </select>
+          <select id="task-cat">
+            <option value="work">仕事</option>
+            <option value="personal">個人</option>
+            <option value="other">その他</option>
+          </select>
+          <button class="add-btn" onclick="addTask()">追加</button>
+        </div>
+      </div>
+      <div id="task-list"></div>
+    </div>
+
+    <div id="sec-schedule" class="section">
+      <div class="add-form">
+        <div class="form-row">
+          <input type="text" id="sched-input" placeholder="予定を入力..." />
+        </div>
+        <div class="form-row">
+          <input type="date" id="sched-date" style="flex:1" />
+          <input type="time" id="sched-time" style="flex:0 0 110px" />
+          <button class="add-btn" onclick="addSched()">追加</button>
+        </div>
+      </div>
+      <div id="sched-list"></div>
+    </div>
+  </div>
+
+  <div class="bottom-safe"></div>
+</div>
+
+<script>
+let tasks = [], scheds = [];
+const STORAGE_KEY_T = 'hoshina_tasks', STORAGE_KEY_S = 'hoshina_scheds';
+const TODAY = new Date(); TODAY.setHours(0,0,0,0);
+const todayVal = TODAY.toISOString().split('T')[0];
+
+// Date display
+const wdays = ['日','月','火','水','木','金','土'];
+document.getElementById('date-display').innerHTML =
+  TODAY.getFullYear() + '年' + (TODAY.getMonth()+1) + '月' + TODAY.getDate() + '日<br>' +
+  '（' + wdays[TODAY.getDay()] + '）';
+
+// Storage
+function save() {
+  localStorage.setItem(STORAGE_KEY_T, JSON.stringify(tasks));
+  localStorage.setItem(STORAGE_KEY_S, JSON.stringify(scheds));
+}
+function load() {
+  try { const t = localStorage.getItem(STORAGE_KEY_T); if(t) tasks = JSON.parse(t); } catch(e){}
+  try { const s = localStorage.getItem(STORAGE_KEY_S); if(s) scheds = JSON.parse(s); } catch(e){}
+  renderAll();
+}
+
+// Tabs
+function switchTab(t) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', (i===0&&t==='tasks')||(i===1&&t==='schedule')));
+  document.getElementById('sec-tasks').classList.toggle('active', t==='tasks');
+  document.getElementById('sec-schedule').classList.toggle('active', t==='schedule');
+}
+
+// Tasks
+function addTask() {
+  const val = document.getElementById('task-input').value.trim();
+  if(!val) return;
+  tasks.unshift({ id: Date.now(), text: val, priority: document.getElementById('task-priority').value, cat: document.getElementById('task-cat').value, done: false });
+  document.getElementById('task-input').value = '';
+  save(); renderAll();
+}
+function toggleTask(id) { const t=tasks.find(x=>x.id===id); if(t){t.done=!t.done;} save(); renderAll(); }
+function deleteTask(id) { tasks=tasks.filter(x=>x.id!==id); save(); renderAll(); }
+
+const pLabel={high:'高',mid:'中',low:'低'}, cLabel={work:'仕事',personal:'個人',other:'その他'};
+
+function renderTasks() {
+  const el = document.getElementById('task-list');
+  if(!tasks.length) {
+    el.innerHTML = `<div class="empty"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>やることはありません</div>`;
+    return;
+  }
+  const active = tasks.filter(x=>!x.done), done = tasks.filter(x=>x.done);
+  el.innerHTML = [...active,...done].map(t => `
+    <div class="item-card${t.done?' done':''}">
+      <button class="check-btn${t.done?' checked':''}" onclick="toggleTask(${t.id})">
+        <svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg>
+      </button>
+      <div class="item-body">
+        <div class="item-text">${t.text}</div>
+        <div class="item-meta">
+          <span class="badge ${t.priority}">${pLabel[t.priority]}</span>
+          <span class="badge ${t.cat}">${cLabel[t.cat]}</span>
+        </div>
+      </div>
+      <button class="del-btn" onclick="deleteTask(${t.id})">
+        <svg viewBox="0 0 24 24"><polyline points="3,6 5,6 21,6"/><path d="M19,6l-1,14H6L5,6"/><path d="M10,11v6M14,11v6"/><path d="M9,6V4h6v2"/></svg>
+      </button>
+    </div>
+  `).join('');
+}
+
+// Schedule
+function addSched() {
+  const val = document.getElementById('sched-input').value.trim();
+  const date = document.getElementById('sched-date').value;
+  if(!val||!date) return;
+  const time = document.getElementById('sched-time').value;
+  scheds.push({ id: Date.now(), text: val, date, time });
+  scheds.sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||''));
+  document.getElementById('sched-input').value = '';
+  document.getElementById('sched-date').value = '';
+  document.getElementById('sched-time').value = '';
+  save(); renderAll();
+}
+function deleteSched(id) { scheds=scheds.filter(x=>x.id!==id); save(); renderAll(); }
+
+function renderScheds() {
+  const el = document.getElementById('sched-list');
+  if(!scheds.length) {
+    el.innerHTML = `<div class="empty"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>予定はありません</div>`;
+    return;
+  }
+  el.innerHTML = scheds.map(s => {
+    const d = new Date(s.date+'T00:00:00');
+    const month = (d.getMonth()+1) + '月';
+    const day = d.getDate();
+    const wd = wdays[d.getDay()];
+    const isToday = s.date===todayVal;
+    const isOver = s.date<todayVal;
+    return `<div class="sched-card">
+      <div class="sched-date-block">
+        <div class="sched-month">${month}</div>
+        <div class="sched-day">${day}</div>
+        <div class="sched-weekday">${wd}</div>
+      </div>
+      <div class="sched-divider"></div>
+      <div class="sched-body">
+        <div class="sched-text">${s.text}</div>
+        <div class="sched-time">
+          ${s.time?s.time+'　':''}${isToday?'<span class="badge today">今日</span>':isOver?'<span class="badge overdue">期限切れ</span>':''}
+        </div>
+      </div>
+      <button class="del-btn" onclick="deleteSched(${s.id})">
+        <svg viewBox="0 0 24 24"><polyline points="3,6 5,6 21,6"/><path d="M19,6l-1,14H6L5,6"/><path d="M10,11v6M14,11v6"/><path d="M9,6V4h6v2"/></svg>
+      </button>
+    </div>`;
+  }).join('');
+}
+
+function updateSummary() {
+  document.getElementById('s-todo').textContent = tasks.filter(x=>!x.done).length;
+  document.getElementById('s-today').textContent = scheds.filter(x=>x.date===todayVal).length;
+  document.getElementById('s-over').textContent = scheds.filter(x=>x.date<todayVal).length;
+}
+
+function renderAll() { renderTasks(); renderScheds(); updateSummary(); }
+
+// Enter key
+document.getElementById('task-input').addEventListener('keydown', e=>{ if(e.key==='Enter') addTask(); });
+document.getElementById('sched-input').addEventListener('keydown', e=>{ if(e.key==='Enter') addSched(); });
+
+// Service Worker
+if('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+load();
+</script>
+</body>
+</html>
